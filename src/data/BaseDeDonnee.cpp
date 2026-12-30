@@ -1,5 +1,6 @@
 #include "data/BaseDeDonnee.h"
 #include <QSqlError>
+#include <QSqlRecord>
 #include <QUuid>
 #include "domain/Errors.h"
 
@@ -11,24 +12,28 @@ BaseDeDonnee::BaseDeDonnee(const QString& path)
     db.setDatabaseName(path);
     if (!db.open()) throw SmartLineError(db.lastError().text().toStdString());
 
-    const char* statements[] = {
-        "PRAGMA foreign_keys = ON",
-        "CREATE TABLE IF NOT EXISTS lines ("
+    const auto run = [&db](const char* sql) {
+        QSqlQuery query(db);
+        prepare(query, sql);
+        exec(query);
+    };
+    run("PRAGMA foreign_keys = ON");
+    run("CREATE TABLE IF NOT EXISTS lines ("
         " id INTEGER PRIMARY KEY AUTOINCREMENT,"
         " name TEXT NOT NULL UNIQUE,"
-        " family TEXT NOT NULL)",
-        "CREATE TABLE IF NOT EXISTS equipment ("
+        " family TEXT NOT NULL)");
+    run("CREATE TABLE IF NOT EXISTS equipment ("
         " id INTEGER PRIMARY KEY AUTOINCREMENT,"
         " line_id INTEGER NOT NULL REFERENCES lines(id) ON DELETE CASCADE,"
         " type INTEGER NOT NULL,"
         " name TEXT NOT NULL,"
-        " state INTEGER NOT NULL)"};
+        " state INTEGER NOT NULL)");
 
-    for (const char* sql : statements) {
-        QSqlQuery query(db);
-        prepare(query, sql);
-        exec(query);
-    }
+    // Upgrade a Step 1 database without losing its lines.
+    if (!db.record("equipment").contains("power_kw"))
+        run("ALTER TABLE equipment ADD COLUMN power_kw REAL NOT NULL DEFAULT 0");
+    if (!db.record("equipment").contains("capacity"))
+        run("ALTER TABLE equipment ADD COLUMN capacity INTEGER NOT NULL DEFAULT 0");
 }
 
 BaseDeDonnee::~BaseDeDonnee() {

@@ -1,6 +1,7 @@
 #include <QApplication>
 #include <QMessageBox>
 #include <exception>
+#include "app/Catalog.h"
 #include "app/LineService.h"
 #include "data/BaseDeDonnee.h"
 #include "data/SqliteLineRepository.h"
@@ -12,8 +13,10 @@ int main(int argc, char* argv[]) {
         using namespace smartline;
         BaseDeDonnee database(QApplication::applicationDirPath() + "/smartline.db");
         SqliteLineRepository repository(database);
-        const AutomotiveFactory factory;
-        LineService service(repository, factory);
+        const FactoryMap factories = makeFactories();
+        PrototypeRegistry registry;
+        registerModels(registry);
+        LineService service(repository, factories, registry);
         MainWindow window(service);
         window.show();
         return application.exec();
