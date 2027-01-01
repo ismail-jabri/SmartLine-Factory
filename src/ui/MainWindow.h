@@ -11,12 +11,16 @@
 #include <QWidget>
 #include <functional>
 #include <vector>
+#include <map>
 #include "app/LineService.h"
+#include "app/SimulationService.h"
 
 namespace smartline {
 class MainWindow : public QMainWindow {
 public:
-    explicit MainWindow(LineService& service);
+    MainWindow(LineService& service, SimulationService& simulation,
+               const IMeasurementRepository& history);
+    ~MainWindow() override { simulation_.stopAll(); }
 
 private:
     struct Row {
@@ -32,8 +36,13 @@ private:
     const Row& selected() const;
     void showSelection();
     void refresh();
+    void applyUpdate(const LineUpdate& update);
+    void showHistory();
 
     LineService& service_;
+    SimulationService& simulation_;
+    const IMeasurementRepository& history_;
+    std::map<long long, EquipmentState> live_;
     std::vector<Row> rows_;
     QWidget central_;        // parents are declared before children: destroyed after them
     QVBoxLayout layout_;
@@ -44,5 +53,7 @@ private:
     QSpinBox capacityBox_;
     QPushButton createButton_, renameButton_, deleteButton_, addButton_, saveButton_;
     QTableWidget table_;
+    QPushButton startButton_, stopButton_;
+    QTableWidget historyTable_;
 };
 }

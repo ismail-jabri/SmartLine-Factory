@@ -29,6 +29,12 @@ BaseDeDonnee::BaseDeDonnee(const QString& path)
         " name TEXT NOT NULL,"
         " state INTEGER NOT NULL)");
 
+    run("CREATE TABLE IF NOT EXISTS measurements ("
+        " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+        " sensor_id INTEGER NOT NULL REFERENCES equipment(id) ON DELETE CASCADE,"
+        " time_ms INTEGER NOT NULL,"
+        " value REAL NOT NULL)");
+
     // Upgrade a Step 1 database without losing its lines.
     if (!db.record("equipment").contains("power_kw"))
         run("ALTER TABLE equipment ADD COLUMN power_kw REAL NOT NULL DEFAULT 0");

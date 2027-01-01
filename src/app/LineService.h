@@ -21,6 +21,7 @@ public:
     // Lines whose name contains the text (ignoring ASCII case), sorted by name.
     std::vector<ProductionLine> lines(const std::string& search = "") const;
     std::vector<std::string> families() const;
+    std::shared_ptr<ProductionLine> open(long long lineId) const;
     std::vector<std::string> models(const std::string& family) const;
 
 private:

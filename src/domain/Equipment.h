@@ -1,5 +1,6 @@
 #pragma once
 #include <memory>
+#include <mutex>
 #include <string>
 #include <utility>
 #include "domain/Errors.h"
@@ -23,7 +24,14 @@ public:
             throw SmartLineError("Equipment name is empty");
         name_ = name;
     }
-    EquipmentState state() const { return state_; }
+    EquipmentState state() const {
+        std::lock_guard<std::mutex> lock(stateMutex_);
+        return state_;
+    }
+    void setState(EquipmentState state) {
+        std::lock_guard<std::mutex> lock(stateMutex_);
+        state_ = state;
+    }
     virtual EquipmentType type() const = 0;
 
     std::string describe() const { return name_; }
@@ -40,6 +48,7 @@ private:
     long long id_ = 0;
     std::string name_;
     EquipmentState state_;
+    mutable std::mutex stateMutex_;
 };
 
 class Machine : public Equipment {

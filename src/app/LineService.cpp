@@ -24,6 +24,10 @@ ProductionLine LineService::find(long long lineId) const {
     return std::move(*it);
 }
 
+std::shared_ptr<ProductionLine> LineService::open(long long lineId) const {
+    return std::make_shared<ProductionLine>(find(lineId));
+}
+
 void LineService::renameLine(long long lineId, const std::string& name) {
     ProductionLine line = find(lineId);
     line.rename(name);
